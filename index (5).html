@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FanEcho</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: cream dotted paper, hand-drawn thin outlines, one mobile column with five tabs at the bottom */
+:root{
+  --bg:#fbf7ec; --dot:#e8e0c8; --surface:#fffdf7; --ink:#5b5a48; --ink-strong:#4a4a3a; --muted:#77765f;
+  --line:#9aa488; --shadow:#ebe4cc;
+  --sage:#b9cfa3; --sage-ink:#46573a; --soft:#eaf1dd; --butter:#e7efc9;
+  --lav:#d9cdee; --lav-ink:#5d4f87; --peach:#fbe3bd; --pink:#f6cdd1;
+  --skin:#f8e2d4; --hair:#6a6155;
+  --font-display:'Gaegu','Noto Sans KR',system-ui,sans-serif;
+  --font-body:'Noto Sans KR',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+html[lang="vi"]{--font-display:'Patrick Hand','Noto Sans KR',system-ui,sans-serif}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#272a22; --dot:#33372c; --surface:#30342a; --ink:#e9e6d6; --ink-strong:#f3f0e2; --muted:#b2b29c;
+    --line:#7b866c; --shadow:#20231b;
+    --sage:#5f7a50; --sage-ink:#f4f8ec; --soft:#3a4331; --butter:#4a5439;
+    --lav:#4a4066; --lav-ink:#dccff7; --peach:#4d4333; --pink:#52393d;
+    --skin:#f0d6c6; --hair:#9a8f80; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#272a22; --dot:#33372c; --surface:#30342a; --ink:#e9e6d6; --ink-strong:#f3f0e2; --muted:#b2b29c;
+  --line:#7b866c; --shadow:#20231b;
+  --sage:#5f7a50; --sage-ink:#f4f8ec; --soft:#3a4331; --butter:#4a5439;
+  --lav:#4a4066; --lav-ink:#dccff7; --peach:#4d4333; --pink:#52393d;
+  --skin:#f0d6c6; --hair:#9a8f80; color-scheme:dark;
+}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1.4px);background-size:14px 14px;
+  color:var(--ink);font:15px/1.6 var(--font-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 112px}
+.app{max-width:480px;margin:0 auto;min-width:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px dashed var(--lav-ink);outline-offset:3px}
+/* hand-drawn outline: a thin border on a layer that a tiny displacement filter wobbles */
+.card,.btn,.chip,.pc,.badge,.sel-wrap,.tile,.cta,.tabs,.plan{position:relative}
+.card::before,.btn::before,.chip::before,.pc::before,.badge::before,.sel-wrap::before,.tile::before,.cta::before,.tabs::before,.plan::before{
+  content:"";position:absolute;inset:0;border:1.2px solid var(--line);border-radius:inherit;filter:url(#wob);pointer-events:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 8px}
+.logo{display:flex;align-items:center;gap:8px;font:700 26px var(--font-display);color:var(--sage-ink);letter-spacing:.01em}
+.logo svg{width:30px;height:30px}
+.sel-wrap{position:relative;border-radius:20px 14px 22px 12px/14px 22px 12px 20px;background:var(--butter);max-width:190px;min-width:0}
+.sel{appearance:none;-webkit-appearance:none;background:transparent;border:0;padding:7px 14px;font:700 17px var(--font-display);color:var(--sage-ink);max-width:100%;min-width:0;width:100%}
+.hero{position:relative;padding:14px 0 6px;min-height:330px;overflow:hidden}
+.hero>*{position:relative;z-index:1}
+.hero .dd{position:absolute;z-index:0}
+.eyebrow{font:400 25px var(--font-display);color:var(--sage-ink);margin:0;display:flex;align-items:center;gap:8px}
+h1{font:700 36px/1.25 var(--font-display);color:var(--ink-strong);margin:4px 0 10px;text-wrap:balance}
+html:not([lang="ko"]) h1{font-size:30px}
+.lead{color:var(--muted);font-size:14px;margin:0 0 16px;max-width:60%}
+.cta{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--butter);color:var(--sage-ink);font:700 18px var(--font-display);
+  padding:10px 20px;border-radius:30px 18px 32px 16px/18px 30px 16px 28px;transform:rotate(-1.5deg);min-height:46px}
+.girl{position:absolute;right:-6px;bottom:0;width:150px;z-index:0}
+.girl svg{width:100%;height:auto;display:block}
+h2{font:700 25px/1.3 var(--font-display);color:var(--ink-strong);margin:8px 0 2px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.card{background:var(--surface);border-radius:22px 16px 24px 14px/16px 24px 14px 22px;padding:16px;margin-bottom:14px;box-shadow:3px 4px 0 var(--shadow)}
+.card.alt{border-radius:16px 24px 14px 22px/24px 14px 22px 16px}
+.tilt{transform:rotate(-1.5deg)}
+.ttl{font:700 21px var(--font-display);color:var(--ink-strong)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row>*{min-width:0}
+.label{font:400 17px var(--font-display);color:var(--muted)}
+.big{font:700 54px/1.05 var(--font-display);font-variant-numeric:tabular-nums;color:var(--ink-strong)}
+.big small{font-size:20px;font-weight:400;color:var(--muted);margin-left:4px}
+.num{font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:99px;background:var(--soft);margin:10px 0 6px;position:relative;overflow:hidden}
+.bar::after{content:"";position:absolute;inset:0;border:1px solid var(--line);border-radius:99px;opacity:.7}
+.bar>i{display:block;height:100%;background:var(--sage);border-radius:99px;transition:width .4s}
+.bar.violet>i{background:var(--lav)}
+.btn{border:0;border-radius:22px 14px 24px 12px/14px 24px 12px 22px;padding:9px 18px;font:700 18px var(--font-display);background:var(--sage);color:var(--sage-ink);min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.violet{background:var(--lav);color:var(--lav-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:5px 14px;min-height:38px;font-size:17px}
+.btn.full{width:100%}
+.pill{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:500;background:var(--soft);color:var(--sage-ink)}
+.pill.v{background:var(--lav);color:var(--lav-ink)}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0}
+.track{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.track:first-of-type{border-top:0}
+.track .t{flex:1;min-width:0}
+.track b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 20px/1.3 var(--font-display);color:var(--ink-strong)}
+.track span{color:var(--muted);font:400 17px/1.2 var(--font-display)}
+.cover{width:46px;height:46px;border-radius:50% 46% 52% 44%/46% 52% 44% 50%;flex:none;display:grid;place-items:center;border:1.2px solid var(--line);background:linear-gradient(145deg,hsl(var(--h) 45% 84%),hsl(calc(var(--h) + 40) 40% 72%))}
+.rank{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
+.rank:first-of-type{border-top:0}
+.rank .n{font:700 22px var(--font-display);color:var(--muted)}
+.rank.me .n{color:var(--lav-ink)}
+.rank.me b::after{content:" · " attr(data-me);color:var(--lav-ink);font-weight:500;font-size:13px}
+.rank b{font-weight:500}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.badge{border-radius:20px 14px 22px 12px/14px 22px 12px 20px;padding:12px;text-align:center;opacity:.6;background:var(--surface)}
+.badge.on{background:var(--soft);opacity:1}
+.badge .ic{width:42px;height:42px;margin:0 auto 6px;border-radius:50%;background:var(--butter);border:1.2px dashed var(--line);display:grid;place-items:center;font:700 20px var(--font-display);color:var(--sage-ink)}
+.badge.on .ic{background:var(--sage);border-style:solid}
+.badge b{display:block;font:700 17px var(--font-display)}
+.badge span{font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.chip{border:0;background:var(--surface);border-radius:20px 12px 22px 10px/12px 22px 10px 20px;padding:4px 16px;font:400 18px var(--font-display);min-height:38px}
+.chip[aria-pressed="true"]{background:var(--lav);color:var(--lav-ink);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pc{background:var(--surface);border-radius:18px 12px 20px 10px/12px 20px 10px 18px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.photocard{position:relative;width:82%;margin:4px auto 2px;aspect-ratio:55/85;border-radius:7%/4.5%;background:#fffdf8;padding:5%;box-shadow:0 0 0 1px var(--line),3px 4px 0 var(--shadow)}
+.photocard .pic{position:relative;width:100%;height:100%;border-radius:4%/2.6%;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 55% 89%),hsl(calc(var(--h) + 35) 45% 74%))}
+.photocard .pic svg.pt{position:absolute;left:0;bottom:0;width:100%;height:84%}
+.photocard .pic::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 22%,rgba(255,255,255,.55) 40%,rgba(255,205,230,.28) 49%,rgba(190,228,255,.32) 58%,transparent 74%)}
+.photocard .no{position:absolute;left:8%;bottom:5%;z-index:1;font:700 12px var(--font-display);letter-spacing:.08em;color:#5b5a48;background:rgba(255,255,255,.78);padding:0 7px;border-radius:99px}
+.photocard .ai{position:absolute;left:8%;top:5%;z-index:1;font:700 12px var(--font-display);color:#46573a;background:#fff;border:1px solid #9aa488;padding:0 6px;border-radius:99px}
+.photocard .st{position:absolute;right:8%;top:5%;z-index:1;width:16px;height:16px}
+.pc b{font:700 17px var(--font-display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .meta{font-size:12px;color:var(--muted)}
+.scan{display:none}
+.scan.show{display:block}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.tile{border:0;border-radius:20px 12px 22px 10px/12px 22px 10px 20px;padding:8px 4px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.tile svg{width:64px;height:64px}
+.tile b{font:700 17px var(--font-display);color:var(--ink-strong)}
+.tile span{font-size:11px;color:var(--muted);line-height:1.3}
+.t1{background:var(--pink)}.t2{background:var(--soft)}.t3{background:var(--peach)}
+.foot{font:400 19px var(--font-display);text-align:center;color:var(--sage-ink);margin:14px 0 0}
+/* 내 정보 */
+.me-head{display:flex;align-items:center;gap:14px}
+.avatar{width:68px;height:68px;border-radius:50% 46% 52% 44%/46% 52% 44% 50%;background:var(--lav);border:1.2px solid var(--line);flex:none;overflow:hidden}
+.avatar svg{width:100%;height:100%;display:block}
+.me-head .who{min-width:0}
+.me-head .who b{display:block;font:700 24px/1.2 var(--font-display);color:var(--ink-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-head .who span{display:block;font-size:13px;color:var(--muted)}
+.field{display:grid;gap:4px;margin-top:12px}
+.field label{font:400 17px var(--font-display);color:var(--muted)}
+.in{width:100%;min-width:0;background:var(--surface);color:var(--ink);border:1.2px solid var(--line);border-radius:14px 10px 16px 9px/10px 16px 9px 14px;padding:8px 12px;min-height:42px}
+textarea.in{resize:vertical;min-height:64px}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.plan{border-radius:18px 12px 20px 10px/12px 20px 10px 18px;padding:12px;opacity:.7;background:var(--surface);min-width:0}
+.plan.on{background:var(--soft);opacity:1}
+.plan h3{font:700 20px var(--font-display);margin:0;color:var(--ink-strong)}
+.plan .pr{font:400 17px var(--font-display);color:var(--muted)}
+.plan ul{list-style:none;padding:0;margin:8px 0 0;font-size:13px;display:grid;gap:4px}
+.plan li::before{content:"· ";color:var(--sage-ink)}
+.plan .use{margin-top:8px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.setrow:first-of-type{border-top:0}
+.setrow>div{min-width:0}
+.setrow b{display:block;font:700 18px var(--font-display);color:var(--ink-strong)}
+.setrow small{display:block;font-size:12px;color:var(--muted)}
+.setrow .in{width:auto;max-width:150px}
+.sw{position:relative;display:inline-block;width:48px;height:28px;flex:none}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:99px;background:var(--soft);border:1.2px solid var(--line);transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);border:1.2px solid var(--line);transition:transform .2s}
+.sw input:checked+i{background:var(--sage)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:2px dashed var(--lav-ink);outline-offset:3px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5;border-radius:22px 22px 0 0/14px 14px 0 0}
+.tabs::before{border-bottom:0;inset:0 -4px 0 -4px;border-radius:22px 22px 0 0}
+.tabs div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.tab{border:0;background:transparent;border-radius:16px 10px 18px 8px/10px 18px 8px 16px;padding:6px 1px;font:400 15px/1.2 var(--font-display);color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:0;min-height:50px;min-width:0}
+.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab svg{width:22px;height:22px}
+.tab[aria-selected="true"]{color:var(--sage-ink);background:var(--soft);font-weight:700}
+[data-panel]{display:none}
+[data-panel].on{display:block}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--ink-strong);color:var(--bg);
+  padding:9px 18px;border-radius:20px 14px 22px 12px/14px 22px 12px 20px;font:400 18px var(--font-display);max-width:min(440px,calc(100vw - 32px));z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+.toast.show{opacity:1}
+.unlock{background:var(--lav);color:var(--lav-ink);border-radius:20px 14px 22px 12px/14px 22px 12px 20px;padding:16px;margin-bottom:14px;position:relative}
+.unlock::before{content:"";position:absolute;inset:0;border:1.2px solid var(--line);border-radius:inherit;filter:url(#wob);pointer-events:none}
+.unlock b{font:700 21px var(--font-display)}
+.unlock .note{color:var(--lav-ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/>
+  </filter>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <div class="logo">
+      <svg viewBox="0 0 32 32" fill="var(--soft)" stroke="var(--sage-ink)" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="12" r="5.2"/><circle cx="21" cy="12" r="5.2"/><circle cx="11" cy="21" r="5.2"/><circle cx="21" cy="21" r="5.2"/><path d="M16 17c1 4 3 7 6 9" fill="none"/></svg>
+      FanEcho
+    </div>
+    <div class="sel-wrap">
+      <label for="fandom" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" data-i18n="me_fandom"></label>
+      <select id="fandom" class="sel"></select>
+    </div>
+  </header>
+
+  <!-- 듣기 -->
+  <section data-panel="listen" class="on" aria-label="Listen">
+    <div class="hero">
+      <svg class="dd" style="right:78px;top:2px;width:34px" viewBox="0 0 24 24" fill="var(--peach)" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z"/></svg>
+      <svg class="dd" style="right:6px;top:30px;width:56px" viewBox="0 0 48 24" fill="none" stroke="var(--line)" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M8 18V5l9-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2.3" fill="var(--pink)"/><ellipse cx="15" cy="16" rx="3" ry="2.3" fill="var(--pink)"/><path d="M32 20V7l8-2v13"/><ellipse cx="30" cy="20" rx="3" ry="2.3" fill="var(--lav)"/><ellipse cx="38" cy="18" rx="3" ry="2.3" fill="var(--lav)"/></svg>
+      <svg class="dd" style="right:12px;top:186px;width:24px" viewBox="0 0 24 24" fill="var(--soft)" stroke="var(--line)" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M3 20C3 10 9 4 21 4C21 14 15 20 3 20Z"/><path d="M6 17C10 12 14 9 18 7"/></svg>
+      <p class="eyebrow">Your fandom.
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C5 15 3 10.5 3 8A4.5 4.5 0 0 1 12 6.5A4.5 4.5 0 0 1 21 8C21 10.5 19 15 12 21Z"/></svg>
+      </p>
+      <h1 data-i18n-html="hero_h1"></h1>
+      <p class="lead" data-i18n="hero_lead"></p>
+      <button class="cta" data-go="missions"><span data-i18n="cta"></span> <span aria-hidden="true">↗</span></button>
+      <div class="girl" aria-hidden="true">
+        <svg viewBox="0 0 180 170" stroke="var(--line)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 170C30 132 60 124 90 128C124 124 152 134 162 170Z" fill="var(--soft)"/>
+          <path d="M34 150C60 142 70 146 90 146" fill="none"/>
+          <path d="M48 82C40 30 140 28 132 82C136 118 128 132 118 134L62 134C52 132 44 118 48 82Z" fill="var(--hair)"/>
+          <ellipse cx="90" cy="84" rx="38" ry="36" fill="var(--skin)"/>
+          <path d="M54 76C58 48 122 46 126 76C112 64 100 60 90 64C78 62 66 66 54 76Z" fill="var(--hair)"/>
+          <path d="M44 86C40 30 140 30 136 86" fill="none" stroke-width="10"/>
+          <path d="M44 86C40 30 140 30 136 86" fill="none" stroke="var(--lav)" stroke-width="7"/>
+          <rect x="34" y="76" width="17" height="32" rx="8" fill="var(--lav)"/>
+          <rect x="129" y="76" width="17" height="32" rx="8" fill="var(--lav)"/>
+          <path d="M72 88q5-5 10 0M98 88q5-5 10 0" fill="none" stroke="var(--ink)"/>
+          <circle cx="67" cy="98" r="6" fill="var(--pink)" stroke="none" opacity=".8"/>
+          <circle cx="113" cy="98" r="6" fill="var(--pink)" stroke="none" opacity=".8"/>
+          <path d="M84 100q6 6 12 0" fill="none" stroke="var(--ink)"/>
+          <path d="M90 134C80 126 78 120 83 117A5 5 0 0 1 90 119A5 5 0 0 1 97 117C102 120 100 126 90 134Z" fill="var(--pink)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card tilt" style="width:78%;max-width:340px;margin-top:6px">
+      <div class="row"><b style="font:700 18px var(--font-display)" data-i18n="next_title"></b><b class="num" style="font:700 18px var(--font-display)"><span id="nextPct">0</span>%</b></div>
+      <div class="bar"><i id="nextBar" style="width:0%"></i></div>
+      <div class="note" style="margin:0" data-i18n-html="next_note"></div>
+    </div>
+
+    <div class="card alt">
+      <div class="row">
+        <b class="ttl" data-i18n="journey_title"></b>
+        <span class="label">our little journey</span>
+      </div>
+      <div class="tiles">
+        <button class="tile t1" data-go="missions">
+          <svg viewBox="0 0 64 64" fill="none" stroke="var(--line)" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M14 38V32a18 18 0 0 1 36 0v6"/><rect x="9" y="36" width="10" height="16" rx="5" fill="var(--lav)"/><rect x="45" y="36" width="10" height="16" rx="5" fill="var(--lav)"/><path d="M28 30q4-4 8 0"/></svg>
+          <b data-i18n="t1_b"></b><span data-i18n="t1_s"></span>
+        </button>
+        <button class="tile t2" data-go="rank">
+          <svg viewBox="0 0 64 64" fill="none" stroke="var(--line)" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="34" r="20" fill="var(--butter)"/><path d="M22 40V22l14-3v18"/><ellipse cx="20" cy="40" rx="4" ry="3" fill="var(--pink)"/><ellipse cx="34" cy="37" rx="4" ry="3" fill="var(--pink)"/><path d="M42 24c0-4 3-6 7-6 0 4-3 6-7 6z" fill="var(--soft)"/></svg>
+          <b data-i18n="t2_b"></b><span data-i18n="t2_s"></span>
+        </button>
+        <button class="tile t3" data-go="campaign">
+          <svg viewBox="0 0 64 64" fill="none" stroke="var(--line)" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M32 56V34"/><path d="M32 36C20 36 14 30 14 20c12 0 18 6 18 16z" fill="var(--soft)"/><path d="M32 40c0-10 6-16 18-16 0 10-6 16-18 16z" fill="var(--sage)"/><path d="M22 56h20"/></svg>
+          <b data-i18n="t3_b"></b><span data-i18n="t3_s"></span>
+        </button>
+      </div>
+      <p class="foot" data-i18n="foot"></p>
+    </div>
+
+    <div class="card">
+      <div class="label" data-i18n="pts_label"></div>
+      <div class="big"><span id="myPts">0</span><small>pts</small></div>
+      <div class="note" data-i18n-html="pts_note"></div>
+    </div>
+    <div class="card alt">
+      <div class="row">
+        <div><b style="font:700 19px var(--font-display)" data-i18n="link_title"></b><div class="note" style="margin:0" data-i18n="link_sub"></div></div>
+        <button class="btn sm" id="linkBtn"></button>
+      </div>
+    </div>
+    <div class="card" id="missions">
+      <div class="row"><b class="ttl" data-i18n="mission_title"></b><span class="num" data-i18n-html="mission_count"></span></div>
+      <div class="bar"><i id="todayBar" style="width:0%"></i></div>
+      <div class="note" style="margin-top:0" data-i18n-html="mission_note"></div>
+      <div id="tracks" style="margin-top:8px"></div>
+      <button class="btn ghost full" id="nextDay" style="margin-top:10px" data-i18n="next_day"></button>
+    </div>
+  </section>
+
+  <!-- 캠페인 -->
+  <section data-panel="campaign" aria-label="Campaign">
+    <h2 data-i18n="camp_h2"></h2>
+    <p class="sub" data-i18n="camp_sub"></p>
+    <div id="unlock"></div>
+    <div class="card">
+      <div class="row"><span class="label" id="cName"></span><span class="pill v" id="cState"></span></div>
+      <div class="big"><span id="cPts">0</span><small>/ 100,000</small></div>
+      <div class="bar violet"><i id="cBar" style="width:0%"></i></div>
+      <div class="note" data-i18n-html="camp_note"></div>
+    </div>
+    <div class="card alt">
+      <b style="font:700 20px var(--font-display)" data-i18n="mine_title"></b>
+      <div class="note" data-i18n-html="mine_note"></div>
+      <div class="note" data-i18n="ngo_note"></div>
+      <button class="btn violet full" id="goListen" style="margin-top:10px" data-i18n="goto_listen"></button>
+    </div>
+  </section>
+
+  <!-- 랭킹 -->
+  <section data-panel="rank" aria-label="Ranking">
+    <h2 data-i18n="rank_h2"></h2>
+    <p class="sub" data-i18n="rank_sub"></p>
+    <div class="card" id="board"></div>
+    <h2 style="font-size:22px" data-i18n="badges_h2"></h2>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <!-- 마켓 -->
+  <section data-panel="market" aria-label="Market">
+    <h2 data-i18n="market_h2"></h2>
+    <p class="sub" data-i18n="market_sub"></p>
+    <div class="card">
+      <b style="font:700 20px var(--font-display)" data-i18n="scan_title"></b>
+      <div class="note" style="margin:2px 0 10px" data-i18n="scan_note"></div>
+      <button class="btn full" id="scanBtn" data-i18n="scan_btn"></button>
+      <div class="scan" id="scanBox"><div class="bar"><i id="scanBar" style="width:0%"></i></div><div class="note" id="scanMsg"></div></div>
+    </div>
+    <div class="chips" role="group">
+      <button class="chip" data-f="all" aria-pressed="true" data-i18n="chip_all"></button>
+      <button class="chip" data-f="sell" aria-pressed="false" data-i18n="chip_sell"></button>
+      <button class="chip" data-f="swap" aria-pressed="false" data-i18n="chip_swap"></button>
+    </div>
+    <div class="grid" id="listings"></div>
+  </section>
+
+  <!-- 내 정보 -->
+  <section data-panel="me" aria-label="Me">
+    <h2 data-i18n="me_h2"></h2>
+    <p class="sub" data-i18n="me_sub"></p>
+
+    <div class="card">
+      <div class="me-head">
+        <div class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 100 100" stroke="var(--line)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 100C10 76 30 70 50 70C70 70 90 76 92 100Z" fill="var(--soft)"/>
+            <path d="M26 46C22 14 78 12 74 46C78 64 72 76 66 78L34 78C28 76 22 64 26 46Z" fill="var(--hair)"/>
+            <ellipse cx="50" cy="46" rx="17" ry="19" fill="var(--skin)"/>
+            <path d="M33 40C36 24 64 24 67 40C58 33 50 31 44 34C40 34 36 36 33 40Z" fill="var(--hair)"/>
+            <circle cx="43" cy="48" r="1.7" fill="var(--ink)" stroke="none"/><circle cx="57" cy="48" r="1.7" fill="var(--ink)" stroke="none"/>
+            <circle cx="39" cy="54" r="3.2" fill="var(--pink)" stroke="none" opacity=".8"/><circle cx="61" cy="54" r="3.2" fill="var(--pink)" stroke="none" opacity=".8"/>
+            <path d="M46 55q4 3 8 0" fill="none" stroke="var(--ink)"/>
+          </svg>
+        </div>
+        <div class="who">
+          <b id="meName"></b>
+          <span id="meSub"></span>
+          <span class="pill" id="mePlan" style="margin-top:4px"></span>
+        </div>
+      </div>
+      <div class="field"><label for="pNick" data-i18n="f_nick"></label><input class="in" id="pNick" maxlength="20" autocomplete="off"></div>
+      <div class="field"><label for="pCountry" data-i18n="f_country"></label>
+        <select class="in" id="pCountry">
+          <option value="VN" data-i18n="c_VN"></option><option value="TH" data-i18n="c_TH"></option><option value="ID" data-i18n="c_ID"></option>
+          <option value="MY" data-i18n="c_MY"></option><option value="KR" data-i18n="c_KR"></option><option value="OT" data-i18n="c_OT"></option>
+        </select></div>
+      <div class="field"><label for="pFandom" data-i18n="f_fandom"></label><select class="in" id="pFandom"></select></div>
+      <div class="field"><label for="pBio" data-i18n="f_bio"></label><textarea class="in" id="pBio" maxlength="60" data-i18n-ph="bio_ph"></textarea></div>
+      <button class="btn full" id="saveProf" style="margin-top:14px" data-i18n="save"></button>
+    </div>
+
+    <div class="card alt">
+      <div class="row"><b class="ttl" data-i18n="plan_title"></b><span class="pill v"><span data-i18n="plan_current"></span>: <b id="planName"></b></span></div>
+      <div class="plans">
+        <div class="plan on" id="freeCard">
+          <h3>Free</h3><div class="pr" data-i18n="free_desc"></div>
+          <ul><li data-i18n="free_b1"></li><li data-i18n="free_b2"></li><li data-i18n="free_b3"></li></ul>
+          <span class="pill use" id="freeUse" data-i18n="using"></span>
+        </div>
+        <div class="plan" id="memCard">
+          <h3>Green Member</h3><div class="pr" data-i18n="mem_price"></div>
+          <ul><li data-i18n="mem_b1"></li><li data-i18n="mem_b2"></li><li data-i18n="mem_b3"></li></ul>
+          <span class="pill use" id="memUse" data-i18n="using" hidden></span>
+        </div>
+      </div>
+      <div class="note" id="planNote"></div>
+      <button class="btn full" id="upBtn" style="margin-top:10px" data-i18n="upgrade"></button>
+      <button class="btn ghost full" id="cancelBtn" style="margin-top:10px" hidden></button>
+      <div class="note" data-i18n="pay_note"></div>
+    </div>
+
+    <div class="card">
+      <b class="ttl" data-i18n="set_title"></b>
+      <div class="setrow" style="margin-top:6px">
+        <div><b data-i18n="s_lang"></b></div>
+        <select class="in" id="sLang"><option value="ko">한국어</option><option value="en">English</option><option value="vi">Tiếng Việt</option></select>
+      </div>
+      <div class="setrow">
+        <div><b data-i18n="s_theme"></b></div>
+        <select class="in" id="sTheme"><option value="system" data-i18n="th_system"></option><option value="light" data-i18n="th_light"></option><option value="dark" data-i18n="th_dark"></option></select>
+      </div>
+      <div class="setrow">
+        <div><b data-i18n="s_push"></b><small data-i18n="s_push_d"></small></div>
+        <label class="sw"><input type="checkbox" id="sPush" role="switch"><i></i></label>
+      </div>
+      <div class="setrow">
+        <div><b data-i18n="s_remind"></b><small data-i18n="s_remind_d"></small></div>
+        <label class="sw"><input type="checkbox" id="sRemind" role="switch"><i></i></label>
+      </div>
+      <div class="note" data-i18n="s_data"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="Menu"><div role="tablist">
+  <button class="tab" role="tab" data-t="listen" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg><span data-i18n="tab_listen"></span></button>
+  <button class="tab" role="tab" data-t="campaign" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c-5 0-7-3-7-7 5 0 7 2 7 7zM12 15c0-4 2-6 7-6 0 4-2 6-7 6z"/></svg><span data-i18n="tab_campaign"></span></button>
+  <button class="tab" role="tab" data-t="rank" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg><span data-i18n="tab_rank"></span></button>
+  <button class="tab" role="tab" data-t="market" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6"/></svg><span data-i18n="tab_market"></span></button>
+  <button class="tab" role="tab" data-t="me" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg><span data-i18n="tab_me"></span></button>
+</div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var CAP=20, PTS=10, GOAL=100000;
+  var I18N={
+    ko:{
+      tab_listen:'듣기',tab_campaign:'캠페인',tab_rank:'랭킹',tab_market:'마켓',tab_me:'내 정보',
+      hero_h1:'좋아하는 음악이<br>숲이 되는 순간.',hero_lead:'스트리밍하고, 팬 활동을 기록하고, 함께 더 푸른 내일을 만들어요.',cta:'오늘의 미션 시작하기',
+      next_title:'다음 나무까지',next_note:'스트리밍 <b id="nextN">10</b>회만 더 하면 나무 한 그루 완성!',
+      journey_title:'음악에서 숲까지',t1_b:'음악을 듣고',t1_s:'좋아하는 곡을 들으면 기록돼요',t2_b:'포인트를 모아',t2_s:'모은 마음이 배지가 돼요',t3_b:'나무를 심어요',t3_s:'팬덤의 에너지가 숲이 돼요',
+      foot:'한 곡의 설렘이 작은 실천을 지나, 푸른 내일로 이어져요',
+      pts_label:'내 Green Echo Points',pts_note:'내가 심은 나무 <b class="num" id="myTrees">0.0</b>그루 · 추정 CO₂ 감축 <b class="num" id="myCo2">0</b>kg <span class="pill">샘플 계산</span>',
+      link_title:'음악 계정 연동',link_sub:'읽기 전용 · 실제 연동 없이 시뮬레이션',link_btn:'Spotify 연동',link_on:'연동됨 ✓',
+      mission_title:'오늘의 미션',mission_count:'<span id="todayN">0</span> / 20곡',mission_note:'하루 20곡까지 적립돼요. 곡당 10pts, <span id="dayLabel">1일차</span>.',
+      day_label:'{n}일차',next_day:'다음 날로 넘기기 (데모)',play:'재생 +{n}',playing:'재생 중…',
+      camp_h2:'벤엔 숲 나무 심기',camp_sub:'팬덤 포인트가 100,000점이 되면 베트남 벤엔 지역에 나무 1,000그루를 심어요.',
+      camp_on:'진행 중',camp_done:'목표 달성',camp_note:'현재 <b class="num" id="cTrees">0</b>그루 심기 확정 · 목표 1,000그루',
+      mine_title:'내 기여',mine_note:'이 팬덤에 내가 쌓은 포인트 <b class="num" id="cMine">0</b>pts',
+      ngo_note:'NGO 파트너가 식재 후 사진과 위치를 공개하는 흐름을 가정한 화면이에요 (샘플).',goto_listen:'듣고 포인트 모으기',
+      unlock_title:'캠페인 해제! 나무 1,000그루',unlock_note:'{f} 이름으로 벤엔 숲 식재가 시작돼요. 디지털 그린 배지가 지급됐어요.',
+      share_btn:'SNS 공유 문구 복사',share_txt:'{f} 이름으로 벤엔 숲에 나무 1,000그루를 심어요 #FanEcho',
+      rank_h2:'그린 팬덤 순위',rank_sub:'포인트가 가장 많이 모인 팬덤이에요. 순위는 샘플 데이터입니다.',me_fandom:'내 팬덤',badges_h2:'내 디지털 배지',
+      b1:'새싹 팬',d1:'100pts 달성',b2:'묘목 팬',d2:'500pts 달성',b3:'숲 팬',d3:'1,000pts 달성',b4:'벤엔 숲 수호자',d4:'캠페인 목표 달성',b5:'Green Member',d5:'Green Member 구독',badge_got:'획득 완료',
+      market_h2:'포토카드 중고 거래',market_sub:'앨범과 포토카드를 다시 쓰면 폐기물이 줄어요. 거래 수수료는 3~5% (샘플).',
+      scan_title:'AI 스캔으로 등록',scan_note:'카드 종류와 상태를 자동으로 확인하는 과정을 시뮬레이션해요.',scan_btn:'포토카드 스캔하기',
+      chip_all:'전체',chip_sell:'판매',chip_swap:'교환',
+      s1:'카드 인식 중…',s2:'앨범과 멤버 정보 확인 중…',s3:'위조·손상 여부 확인 중…',s4:'완료',scan_done:'진위 확인 완료, 목록에 등록했어요',
+      buy:'${p} 구매',bought:'구매 요청됨',swap:'교환 요청',swapped:'교환 요청됨',buy_req:'구매 요청을 보냈어요 (샘플)',swap_req:'교환 요청을 보냈어요 (샘플)',
+      grade:'상태 {g}',ai_ok:'AI 진위 확인',seller:'판매자 등록',
+      pcA:'포토카드 A (한정판)',pcB:'포토카드 B',pcC:'포토카드 C',pcD:'포토카드 D (미개봉)',pcE:'포토카드 E',pcMine:'내 포토카드 (스캔)',
+      al1:'샘플 앨범 1집',al2:'샘플 앨범 2집',alg:'샘플 시즌 그리팅',al3:'샘플 앨범 3집',
+      tt_link:'Spotify 연동 완료 (샘플)',tt_unlink:'연동을 해제했어요',tt_need:'먼저 음악 계정을 연동해 주세요',tt_cap:'오늘 미션을 모두 마쳤어요',tt_goal:'캠페인 목표를 달성했어요!',
+      tt_earn:'+{n} pts 적립',tt_day:'{n}일차가 시작됐어요',tt_copy:'문구를 복사했어요',tt_fandom:'{f} 선택',
+      me_h2:'내 정보',me_sub:'프로필과 구독, 앱 설정을 한곳에서 관리해요.',f_nick:'닉네임',f_country:'국가',f_fandom:'응원 팬덤',f_bio:'한 줄 소개',bio_ph:'예: 매일 한 곡씩 숲을 키워요',
+      save:'저장',saved:'저장했어요',c_VN:'베트남',c_TH:'태국',c_ID:'인도네시아',c_MY:'말레이시아',c_KR:'한국',c_OT:'기타',
+      plan_title:'구독 플랜',plan_current:'현재 플랜',free_desc:'기본 기능 무료',free_b1:'하루 20곡 적립',free_b2:'랭킹과 기본 배지',free_b3:'C2C 거래 이용',
+      mem_price:'월 $5',mem_b1:'Green Member 특별 배지',mem_b2:'신규 기능 우선 이용',mem_b3:'커뮤니티 활동 참여',using:'이용 중',
+      upgrade:'Green Member 시작하기',cancel:'구독 해지',cancel_ask:'정말 해지할까요?',next_bill:'다음 결제일 {d}',free_note:'지금은 무료 플랜을 쓰고 있어요.',
+      upgraded:'Green Member가 되었어요 (샘플)',cancelled:'무료 플랜으로 돌아왔어요',pay_note:'샘플 화면이라 실제 결제는 일어나지 않아요.',
+      set_title:'앱 설정',s_lang:'언어',s_theme:'화면 모드',th_system:'시스템 설정',th_light:'라이트',th_dark:'다크',
+      s_push:'푸시 알림',s_push_d:'캠페인 소식과 배지 알림',s_remind:'일일 미션 알림',s_remind_d:'매일 저녁 8시에 알려줘요',s_data:'이 설정은 이 기기에만 저장돼요.',
+      lang_changed:'언어를 바꿨어요',st_saved:'설정을 저장했어요'
+    },
+    en:{
+      tab_listen:'Listen',tab_campaign:'Campaign',tab_rank:'Ranking',tab_market:'Market',tab_me:'Me',
+      hero_h1:'Your favorite music<br>becomes a forest.',hero_lead:'Stream, log your fan activity, and build a greener tomorrow together.',cta:"Start today's mission",
+      next_title:'Until the next tree',next_note:'Just <b id="nextN">10</b> more streams to complete a tree!',
+      journey_title:'From music to forest',t1_b:'Listen to music',t1_s:'Songs you play get recorded',t2_b:'Collect points',t2_s:'Your care turns into badges',t3_b:'Plant trees',t3_s:"Your fandom's energy becomes a forest",
+      foot:"One song's thrill becomes a small action, then a greener tomorrow",
+      pts_label:'My Green Echo Points',pts_note:'Trees I planted <b class="num" id="myTrees">0.0</b> · Est. CO₂ saved <b class="num" id="myCo2">0</b>kg <span class="pill">Sample</span>',
+      link_title:'Connect music account',link_sub:'Read-only · simulated, no real connection',link_btn:'Connect Spotify',link_on:'Connected ✓',
+      mission_title:"Today's mission",mission_count:'<span id="todayN">0</span> / 20 songs',mission_note:'Earn on up to 20 songs a day, 10 pts each. <span id="dayLabel">Day 1</span>.',
+      day_label:'Day {n}',next_day:'Skip to next day (demo)',play:'Play +{n}',playing:'Playing…',
+      camp_h2:'Planting the Ben En forest',camp_sub:'When fandom points reach 100,000, 1,000 trees are planted in Ben En, Vietnam.',
+      camp_on:'In progress',camp_done:'Goal reached',camp_note:'Currently <b class="num" id="cTrees">0</b> trees confirmed · goal 1,000 trees',
+      mine_title:'My contribution',mine_note:'Points I earned for this fandom: <b class="num" id="cMine">0</b> pts',
+      ngo_note:'This screen assumes an NGO partner publishes photos and locations after planting (sample).',goto_listen:'Listen and earn points',
+      unlock_title:'Campaign unlocked! 1,000 trees',unlock_note:'Planting in Ben En starts in the name of {f}. A digital green badge has been awarded.',
+      share_btn:'Copy share text',share_txt:'Planting 1,000 trees in the Ben En forest in the name of {f} #FanEcho',
+      rank_h2:'Green fandom ranking',rank_sub:'Fandoms with the most points. Rankings are sample data.',me_fandom:'My fandom',badges_h2:'My digital badges',
+      b1:'Sprout Fan',d1:'Reach 100 pts',b2:'Sapling Fan',d2:'Reach 500 pts',b3:'Forest Fan',d3:'Reach 1,000 pts',b4:'Ben En Forest Guardian',d4:'Reach the campaign goal',b5:'Green Member',d5:'Subscribe to Green Member',badge_got:'Earned',
+      market_h2:'Photocard resale',market_sub:'Reusing albums and photocards reduces waste. Fee 3–5% (sample).',
+      scan_title:'List with AI scan',scan_note:'Simulates automatic checking of card type and condition.',scan_btn:'Scan a photocard',
+      chip_all:'All',chip_sell:'Sell',chip_swap:'Swap',
+      s1:'Recognizing card…',s2:'Checking album and member info…',s3:'Checking for fakes and damage…',s4:'Done',scan_done:'Authenticity verified and listed',
+      buy:'Buy ${p}',bought:'Requested',swap:'Request swap',swapped:'Swap requested',buy_req:'Purchase request sent (sample)',swap_req:'Swap request sent (sample)',
+      grade:'Grade {g}',ai_ok:'AI verified',seller:'Seller listed',
+      pcA:'Photocard A (limited)',pcB:'Photocard B',pcC:'Photocard C',pcD:'Photocard D (sealed)',pcE:'Photocard E',pcMine:'My photocard (scanned)',
+      al1:'Sample Album Vol.1',al2:'Sample Album Vol.2',alg:"Sample Season's Greetings",al3:'Sample Album Vol.3',
+      tt_link:'Spotify connected (sample)',tt_unlink:'Disconnected',tt_need:'Please connect a music account first',tt_cap:"You've finished today's mission",tt_goal:'Campaign goal reached!',
+      tt_earn:'+{n} pts earned',tt_day:'Day {n} has started',tt_copy:'Text copied',tt_fandom:'{f} selected',
+      me_h2:'My profile',me_sub:'Manage your profile, plan, and app settings in one place.',f_nick:'Nickname',f_country:'Country',f_fandom:'Fandom',f_bio:'Short bio',bio_ph:'e.g. Growing a forest one song a day',
+      save:'Save',saved:'Saved',c_VN:'Vietnam',c_TH:'Thailand',c_ID:'Indonesia',c_MY:'Malaysia',c_KR:'South Korea',c_OT:'Other',
+      plan_title:'Subscription',plan_current:'Current plan',free_desc:'Core features, free',free_b1:'Earn on up to 20 songs a day',free_b2:'Ranking and basic badges',free_b3:'Photocard marketplace',
+      mem_price:'$5 / month',mem_b1:'Green Member special badge',mem_b2:'Early access to new features',mem_b3:'Community activities',using:'Current',
+      upgrade:'Start Green Member',cancel:'Cancel plan',cancel_ask:'Cancel for real?',next_bill:'Next billing {d}',free_note:"You're on the free plan.",
+      upgraded:'You are now a Green Member (sample)',cancelled:'Back to the free plan',pay_note:'This is a sample screen, so no real payment is made.',
+      set_title:'App settings',s_lang:'Language',s_theme:'Appearance',th_system:'System',th_light:'Light',th_dark:'Dark',
+      s_push:'Push notifications',s_push_d:'Campaign news and badge alerts',s_remind:'Daily mission reminder',s_remind_d:'Reminds you every day at 8 PM',s_data:'Settings are saved on this device only.',
+      lang_changed:'Language changed',st_saved:'Setting saved'
+    },
+    vi:{
+      tab_listen:'Nghe',tab_campaign:'Chiến dịch',tab_rank:'Xếp hạng',tab_market:'Chợ',tab_me:'Tôi',
+      hero_h1:'Khoảnh khắc bài hát<br>bạn yêu thành<br>một khu rừng.',hero_lead:'Nghe nhạc, ghi lại hoạt động fan và cùng nhau tạo nên ngày mai xanh hơn.',cta:'Bắt đầu nhiệm vụ hôm nay',
+      next_title:'Đến cây tiếp theo',next_note:'Chỉ cần nghe thêm <b id="nextN">10</b> lần nữa là đủ một cây!',
+      journey_title:'Từ âm nhạc đến khu rừng',t1_b:'Nghe nhạc',t1_s:'Bài bạn nghe sẽ được ghi lại',t2_b:'Gom điểm',t2_s:'Tấm lòng của bạn thành huy hiệu',t3_b:'Trồng cây',t3_s:'Năng lượng fandom thành khu rừng',
+      foot:'Một bài hát làm tim rung động, thành một hành động nhỏ, rồi tới ngày mai xanh',
+      pts_label:'Green Echo Points của tôi',pts_note:'Cây tôi đã trồng <b class="num" id="myTrees">0.0</b> · CO₂ giảm ước tính <b class="num" id="myCo2">0</b>kg <span class="pill">Số liệu mẫu</span>',
+      link_title:'Kết nối tài khoản nhạc',link_sub:'Chỉ đọc · mô phỏng, không kết nối thật',link_btn:'Kết nối Spotify',link_on:'Đã kết nối ✓',
+      mission_title:'Nhiệm vụ hôm nay',mission_count:'<span id="todayN">0</span> / 20 bài',mission_note:'Tối đa 20 bài mỗi ngày, mỗi bài 10 điểm. <span id="dayLabel">Ngày 1</span>.',
+      day_label:'Ngày {n}',next_day:'Chuyển sang ngày hôm sau (demo)',play:'Phát +{n}',playing:'Đang phát…',
+      camp_h2:'Trồng rừng Bến En',camp_sub:'Khi điểm fandom đạt 100.000, 1.000 cây sẽ được trồng tại Bến En, Việt Nam.',
+      camp_on:'Đang tiến hành',camp_done:'Đạt mục tiêu',camp_note:'Hiện đã chốt <b class="num" id="cTrees">0</b> cây · mục tiêu 1.000 cây',
+      mine_title:'Đóng góp của tôi',mine_note:'Điểm tôi đã gom cho fandom này: <b class="num" id="cMine">0</b> điểm',
+      ngo_note:'Màn hình này giả định đối tác NGO công bố ảnh và vị trí sau khi trồng cây (mẫu).',goto_listen:'Nghe nhạc để gom điểm',
+      unlock_title:'Mở khóa chiến dịch! 1.000 cây',unlock_note:'Việc trồng rừng ở Bến En bắt đầu dưới tên {f}. Bạn đã nhận huy hiệu xanh kỹ thuật số.',
+      share_btn:'Sao chép nội dung chia sẻ',share_txt:'Trồng 1.000 cây ở rừng Bến En dưới tên {f} #FanEcho',
+      rank_h2:'Bảng xếp hạng fandom xanh',rank_sub:'Các fandom có nhiều điểm nhất. Bảng xếp hạng là dữ liệu mẫu.',me_fandom:'Fandom của tôi',badges_h2:'Huy hiệu số của tôi',
+      b1:'Fan mầm non',d1:'Đạt 100 điểm',b2:'Fan cây con',d2:'Đạt 500 điểm',b3:'Fan rừng xanh',d3:'Đạt 1.000 điểm',b4:'Người giữ rừng Bến En',d4:'Đạt mục tiêu chiến dịch',b5:'Green Member',d5:'Đăng ký Green Member',badge_got:'Đã nhận',
+      market_h2:'Mua bán photocard cũ',market_sub:'Tái sử dụng album và photocard giúp giảm rác thải. Phí giao dịch 3–5% (mẫu).',
+      scan_title:'Đăng bán bằng quét AI',scan_note:'Mô phỏng quá trình tự động kiểm tra loại thẻ và tình trạng.',scan_btn:'Quét photocard',
+      chip_all:'Tất cả',chip_sell:'Bán',chip_swap:'Trao đổi',
+      s1:'Đang nhận diện thẻ…',s2:'Đang kiểm tra album và thành viên…',s3:'Đang kiểm tra hàng giả và hư hại…',s4:'Hoàn tất',scan_done:'Đã xác minh thật giả và đăng bán',
+      buy:'Mua ${p}',bought:'Đã yêu cầu',swap:'Yêu cầu trao đổi',swapped:'Đã yêu cầu trao đổi',buy_req:'Đã gửi yêu cầu mua (mẫu)',swap_req:'Đã gửi yêu cầu trao đổi (mẫu)',
+      grade:'Tình trạng {g}',ai_ok:'AI xác minh',seller:'Người bán đăng',
+      pcA:'Photocard A (giới hạn)',pcB:'Photocard B',pcC:'Photocard C',pcD:'Photocard D (chưa mở)',pcE:'Photocard E',pcMine:'Photocard của tôi (đã quét)',
+      al1:'Album mẫu 1',al2:'Album mẫu 2',alg:"Season's Greetings mẫu",al3:'Album mẫu 3',
+      tt_link:'Đã kết nối Spotify (mẫu)',tt_unlink:'Đã ngắt kết nối',tt_need:'Hãy kết nối tài khoản nhạc trước',tt_cap:'Bạn đã hoàn thành nhiệm vụ hôm nay',tt_goal:'Đã đạt mục tiêu chiến dịch!',
+      tt_earn:'+{n} điểm',tt_day:'Ngày {n} đã bắt đầu',tt_copy:'Đã sao chép',tt_fandom:'Đã chọn {f}',
+      me_h2:'Hồ sơ của tôi',me_sub:'Quản lý hồ sơ, gói dịch vụ và cài đặt ứng dụng tại một nơi.',f_nick:'Biệt danh',f_country:'Quốc gia',f_fandom:'Fandom',f_bio:'Giới thiệu ngắn',bio_ph:'VD: Mỗi ngày một bài, nuôi lớn một khu rừng',
+      save:'Lưu',saved:'Đã lưu',c_VN:'Việt Nam',c_TH:'Thái Lan',c_ID:'Indonesia',c_MY:'Malaysia',c_KR:'Hàn Quốc',c_OT:'Khác',
+      plan_title:'Gói dịch vụ',plan_current:'Gói hiện tại',free_desc:'Tính năng cơ bản miễn phí',free_b1:'Gom điểm tối đa 20 bài mỗi ngày',free_b2:'Bảng xếp hạng và huy hiệu cơ bản',free_b3:'Dùng chợ photocard',
+      mem_price:'$5 / tháng',mem_b1:'Huy hiệu đặc biệt Green Member',mem_b2:'Dùng thử tính năng mới sớm',mem_b3:'Tham gia hoạt động cộng đồng',using:'Đang dùng',
+      upgrade:'Bắt đầu Green Member',cancel:'Hủy gói',cancel_ask:'Chắc chắn hủy?',next_bill:'Kỳ thanh toán tới {d}',free_note:'Bạn đang dùng gói miễn phí.',
+      upgraded:'Bạn đã là Green Member (mẫu)',cancelled:'Đã quay về gói miễn phí',pay_note:'Đây là màn hình mẫu nên không có thanh toán thật.',
+      set_title:'Cài đặt ứng dụng',s_lang:'Ngôn ngữ',s_theme:'Giao diện',th_system:'Theo hệ thống',th_light:'Sáng',th_dark:'Tối',
+      s_push:'Thông báo đẩy',s_push_d:'Tin chiến dịch và thông báo huy hiệu',s_remind:'Nhắc nhiệm vụ hằng ngày',s_remind_d:'Nhắc lúc 8 giờ tối mỗi ngày',s_data:'Cài đặt chỉ được lưu trên thiết bị này.',
+      lang_changed:'Đã đổi ngôn ngữ',st_saved:'Đã lưu cài đặt'
+    }
+  };
+  var LOCALE={ko:'ko-KR',en:'en-US',vi:'vi-VN'};
+  var FANDOMS=[
+    {n:'BTS ARMY',p:99860},{n:'BLACKPINK BLINK',p:71850},{n:'SEVENTEEN CARAT',p:58300},
+    {n:'NewJeans Bunnies',p:47600},{n:'Stray Kids STAY',p:39900}
+  ];
+  var TRACKS=[
+    {t:'What You Want',a:'CORTIS',h:150,i:'sparkle'},{t:'REDRED',a:'CORTIS',h:10,i:'heart'},
+    {t:'Moonwalkin',a:'LNGSHOT',h:260,i:'moon'},{t:'I AM',a:'IVE',h:330,i:'star'},
+    {t:'Love Dive',a:'IVE',h:200,i:'wave'},{t:'Supernova',a:'aespa',h:40,i:'burst'}
+  ];
+  var ICONS={
+    sparkle:'<path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z"/>',
+    heart:'<path d="M12 21C5 15 3 10.5 3 8A4.5 4.5 0 0 1 12 6.5A4.5 4.5 0 0 1 21 8C21 10.5 19 15 12 21Z"/>',
+    moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4A7 7 0 0 0 20 14.5Z"/>',
+    star:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+    wave:'<path d="M3 9c3-3 5 3 9 0s6 3 9 0" fill="none"/><path d="M3 15c3-3 5 3 9 0s6 3 9 0" fill="none"/>',
+    burst:'<path d="M12 2l1.8 5.2L19 5l-2.2 5.2L22 12l-5.2 1.8L19 19l-5.2-2.2L12 22l-1.8-5.2L5 19l2.2-5.2L2 12l5.2-1.8L5 5l5.2 2.2z"/>'
+  };
+  function icon(k){return '<svg viewBox="0 0 24 24" width="26" height="26" fill="var(--surface)" stroke="var(--line)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+ICONS[k]+'</svg>'}
+  var S={lang:'ko',theme:'system',push:true,remind:false,plan:'free',cancelArm:false,
+    profile:{nick:'Echo Fan',country:'VN',bio:''},
+    linked:false,my:{0:60},today:0,day:1,f:0,pts:FANDOMS.map(function(f){return f.p}),filter:'all',busy:false,scanning:false,
+    listings:[
+      {id:1,t:'pcA',al:'al1',price:12,g:'A',type:'sell',h:330,done:false},
+      {id:2,t:'pcB',al:'al2',price:6,g:'B+',type:'sell',h:190,done:false},
+      {id:3,t:'pcC',al:'al2',price:0,g:'A-',type:'swap',h:40,done:false},
+      {id:4,t:'pcD',al:'alg',price:9,g:'S',type:'sell',h:270,done:false},
+      {id:5,t:'pcE',al:'al1',price:0,g:'B',type:'swap',h:120,done:false}
+    ],nextId:6,unlocked:false};
+  var KEY='fanecho:v2';
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){['lang','theme','push','remind','plan','profile'].forEach(function(k){if(o[k]!==undefined)S[k]=o[k]})}}catch(e){}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({lang:S.lang,theme:S.theme,push:S.push,remind:S.remind,plan:S.plan,profile:S.profile}))}catch(e){}}
+  function t(k,v){
+    var d=(I18N[S.lang]||{})[k];if(d==null)d=I18N.ko[k];if(d==null)return k;
+    if(v)for(var x in v)d=d.split('{'+x+'}').join(v[x]);
+    return d;
+  }
+  function $(id){return document.getElementById(id)}
+  function fmt(n){return n.toLocaleString('en-US')}
+  var tt;
+  function toast(m){var e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('show')},2200)}
+  function mine(){return S.my[S.f]||0}
+  function show(id){
+    document.querySelectorAll('[data-panel]').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-panel')===id)});
+    document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-selected',b.getAttribute('data-t')===id?'true':'false')});
+    window.scrollTo(0,0);
+  }
+  function applyTheme(){
+    var r=document.documentElement;
+    if(S.theme==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);
+  }
+  function applyLang(){
+    document.documentElement.lang=S.lang;
+    document.querySelectorAll('[data-i18n]').forEach(function(e){e.textContent=t(e.getAttribute('data-i18n'))});
+    document.querySelectorAll('[data-i18n-html]').forEach(function(e){e.innerHTML=t(e.getAttribute('data-i18n-html'))});
+    document.querySelectorAll('[data-i18n-ph]').forEach(function(e){e.setAttribute('placeholder',t(e.getAttribute('data-i18n-ph')))});
+    renderTracks();
+  }
+  function renderTracks(){
+    $('tracks').innerHTML=TRACKS.map(function(k,i){
+      return '<div class="track"><div class="cover" style="--h:'+k.h+'">'+icon(k.i)+'</div><div class="t"><b>'+k.t+'</b><span>'+k.a+'</span></div>'+
+        '<button class="btn sm" data-play="'+i+'">'+t('play',{n:PTS})+'</button></div>';
+    }).join('');
+  }
+  function renderBoard(){
+    var order=S.pts.map(function(p,i){return{i:i,p:p}}).sort(function(a,b){return b.p-a.p});
+    var max=order[0].p;
+    $('board').innerHTML=order.map(function(o,r){
+      return '<div class="rank'+(o.i===S.f?' me':'')+'"><span class="n">'+(r+1)+'</span><div style="min-width:0"><b data-me="'+t('me_fandom')+'">'+FANDOMS[o.i].n+'</b>'+
+        '<div class="bar" style="height:8px;margin:6px 0 0"><i style="width:'+Math.round(o.p/max*100)+'%"></i></div></div><span class="num">'+fmt(o.p)+'</span></div>';
+    }).join('');
+  }
+  function renderBadges(){
+    var m=mine();
+    var B=[{k:1,on:m>=100,i:'S'},{k:2,on:m>=500,i:'M'},{k:3,on:m>=1000,i:'F'},{k:4,on:S.pts[S.f]>=GOAL,i:'B'},{k:5,on:S.plan==='member',i:'G'}];
+    $('badges').innerHTML=B.map(function(b){
+      return '<div class="badge'+(b.on?' on':'')+'"><div class="ic">'+b.i+'</div><b>'+t('b'+b.k)+'</b><span>'+(b.on?t('badge_got'):t('d'+b.k))+'</span></div>';
+    }).join('');
+  }
+  function portrait(id){
+    var v=id%3, hair='style="fill:hsl(calc(var(--h) + 20) 22% 38%)"';
+    var back=v===0?'<path d="M26 46C22 14 78 12 74 46C78 64 72 76 66 78L34 78C28 76 22 64 26 46Z" '+hair+'/>':
+             v===2?'<circle cx="50" cy="16" r="9" '+hair+'/><path d="M30 46C26 18 74 18 70 46Z" '+hair+'/>':'';
+    var front=v===1?'<path d="M31 44C28 20 72 18 69 44C62 34 54 30 50 31C44 30 36 34 31 44Z" '+hair+'/>':
+              '<path d="M33 40C36 24 64 24 67 40C58 33 50 31 44 34C40 34 36 36 33 40Z" '+hair+'/>';
+    return '<svg class="pt" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+
+      '<path d="M8 100C10 76 30 70 50 70C70 70 90 76 92 100Z" style="fill:hsl(calc(var(--h) + 150) 35% 82%)"/>'+
+      back+'<rect x="44" y="58" width="12" height="16" fill="#f3d6c4"/>'+
+      '<ellipse cx="50" cy="46" rx="17" ry="19" fill="#f8e2d4"/>'+front+
+      '<circle cx="43" cy="48" r="1.7" fill="#5b5a48"/><circle cx="57" cy="48" r="1.7" fill="#5b5a48"/>'+
+      '<circle cx="39" cy="54" r="3.2" fill="#f6cdd1" opacity=".8"/><circle cx="61" cy="54" r="3.2" fill="#f6cdd1" opacity=".8"/>'+
+      '<path d="M46 55q4 3 8 0" fill="none" stroke="#5b5a48" stroke-width="1.2" stroke-linecap="round"/></svg>'+
+      '<svg class="st" viewBox="0 0 24 24" fill="#fff" stroke="#9aa488" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z"/></svg>';
+  }
+  function renderListings(){
+    var L=S.listings.filter(function(l){return S.filter==='all'||l.type===S.filter});
+    $('listings').innerHTML=L.map(function(l){
+      var lab=l.type==='sell'?(l.done?t('bought'):t('buy',{p:l.price})):(l.done?t('swapped'):t('swap'));
+      return '<div class="pc"><div class="photocard"><div class="pic" style="--h:'+l.h+'">'+portrait(l.id)+(l.ai?'<span class="ai">AI '+l.ai+'%</span>':'')+'<span class="no">No.'+('0'+l.id).slice(-2)+'</span></div></div><b>'+t(l.t)+'</b>'+
+        '<div class="meta">'+t(l.al)+' · '+t('grade',{g:l.g})+'</div>'+
+        '<div class="meta"><span class="pill'+(l.ai?'':' v')+'">'+(l.ai?t('ai_ok'):t('seller'))+'</span></div>'+
+        '<button class="btn sm'+(l.done?' ghost':'')+'" data-buy="'+l.id+'"'+(l.done?' disabled':'')+'>'+lab+'</button></div>';
+    }).join('');
+  }
+  function renderMe(){
+    var P=S.profile, member=S.plan==='member';
+    $('meName').textContent=P.nick||'Echo Fan';
+    $('meSub').textContent=FANDOMS[S.f].n+' · '+t('c_'+P.country)+(P.bio?' · '+P.bio:'');
+    $('mePlan').textContent=member?'Green Member':'Free';
+    $('planName').textContent=member?'Green Member':'Free';
+    $('freeCard').classList.toggle('on',!member);$('memCard').classList.toggle('on',member);
+    $('freeUse').hidden=member;$('memUse').hidden=!member;
+    $('upBtn').hidden=member;$('cancelBtn').hidden=!member;
+    $('cancelBtn').textContent=S.cancelArm?t('cancel_ask'):t('cancel');
+    var d=new Date(Date.now()+30*86400000), ds=d.toLocaleDateString(LOCALE[S.lang]||'en-US',{year:'numeric',month:'long',day:'numeric'});
+    $('planNote').textContent=member?t('next_bill',{d:ds}):t('free_note');
+    $('sLang').value=S.lang;$('sTheme').value=S.theme;$('sPush').checked=!!S.push;$('sRemind').checked=!!S.remind;
+  }
+  function render(){
+    var m=mine(), p=S.pts[S.f], trees=m/100, pct=m%100;
+    $('myPts').textContent=fmt(m);
+    $('myTrees').textContent=trees.toFixed(1);
+    $('myCo2').textContent=Math.round(trees*22);
+    $('nextPct').textContent=pct;
+    $('nextBar').style.width=pct+'%';
+    $('nextN').textContent=(100-pct)/PTS;
+    $('todayN').textContent=S.today;
+    $('todayBar').style.width=(S.today/CAP*100)+'%';
+    $('dayLabel').textContent=t('day_label',{n:S.day});
+    $('linkBtn').textContent=S.linked?t('link_on'):t('link_btn');
+    $('linkBtn').className='btn sm'+(S.linked?' ghost':'');
+    document.querySelectorAll('[data-play]').forEach(function(b){b.disabled=S.busy||S.today>=CAP});
+    $('cName').textContent=FANDOMS[S.f].n;
+    $('cPts').textContent=fmt(Math.min(p,GOAL));
+    $('cBar').style.width=Math.min(p/GOAL*100,100)+'%';
+    $('cTrees').textContent=fmt(Math.min(Math.floor(p/100),1000));
+    $('cMine').textContent=fmt(m);
+    var done=p>=GOAL;
+    $('cState').textContent=done?t('camp_done'):t('camp_on');
+    $('unlock').innerHTML=done?'<div class="unlock"><b>'+t('unlock_title')+'</b><div class="note">'+t('unlock_note',{f:FANDOMS[S.f].n})+'</div><button class="btn full" id="shareBtn" style="margin-top:10px">'+t('share_btn')+'</button></div>':'';
+    $('fandom').value=S.f;$('pFandom').value=S.f;
+    renderBoard();renderBadges();renderListings();renderMe();
+  }
+  function setFandom(i){S.f=i;S.unlocked=S.pts[S.f]>=GOAL;render();toast(t('tt_fandom',{f:FANDOMS[S.f].n}))}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.t){show(b.dataset.t);return}
+    if(b.dataset.go){
+      if(b.dataset.go==='missions'){show('listen');$('missions').scrollIntoView({behavior:'smooth',block:'start'})}
+      else{show(b.dataset.go)}
+      return;
+    }
+    if(b.id==='goListen'){show('listen');return}
+    if(b.id==='linkBtn'){S.linked=!S.linked;toast(S.linked?t('tt_link'):t('tt_unlink'));render();return}
+    if(b.dataset.play!==undefined){
+      if(!S.linked){toast(t('tt_need'));return}
+      if(S.today>=CAP){toast(t('tt_cap'));return}
+      S.busy=true;b.textContent=t('playing');render();
+      setTimeout(function(){
+        S.busy=false;S.today++;S.my[S.f]=mine()+PTS;S.pts[S.f]+=PTS;
+        if(S.pts[S.f]>=GOAL&&!S.unlocked){S.unlocked=true;toast(t('tt_goal'))}else{toast(t('tt_earn',{n:PTS}))}
+        renderTracks();render();
+      },1000);
+      return;
+    }
+    if(b.id==='nextDay'){S.day++;S.today=0;toast(t('tt_day',{n:S.day}));render();return}
+    if(b.id==='shareBtn'){
+      var txt=t('share_txt',{f:FANDOMS[S.f].n});
+      try{navigator.clipboard.writeText(txt).then(function(){toast(t('tt_copy'))},function(){toast(txt)})}catch(x){toast(txt)}
+      return;
+    }
+    if(b.dataset.f){S.filter=b.dataset.f;document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});renderListings();return}
+    if(b.dataset.buy){
+      var l=S.listings.filter(function(x){return x.id==b.dataset.buy})[0];l.done=true;
+      toast(l.type==='sell'?t('buy_req'):t('swap_req'));renderListings();return;
+    }
+    if(b.id==='scanBtn'){
+      if(S.scanning)return;S.scanning=true;b.disabled=true;
+      $('scanBox').classList.add('show');
+      var steps=[[25,'s1'],[60,'s2'],[90,'s3'],[100,'s4']];
+      steps.forEach(function(s,i){setTimeout(function(){
+        $('scanBar').style.width=s[0]+'%';$('scanMsg').textContent=t(s[1]);
+        if(i===steps.length-1){
+          S.listings.unshift({id:S.nextId++,t:'pcMine',al:'al3',price:8,g:'A',type:'sell',h:Math.floor(Math.random()*360),ai:96,done:false});
+          S.scanning=false;b.disabled=false;S.filter='all';
+          document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c.dataset.f==='all'?'true':'false')});
+          toast(t('scan_done'));renderListings();
+          setTimeout(function(){$('scanBox').classList.remove('show');$('scanBar').style.width='0%'},900);
+        }
+      },i*700+300)});
+      return;
+    }
+    if(b.id==='saveProf'){
+      S.profile={nick:$('pNick').value.trim().slice(0,20)||'Echo Fan',country:$('pCountry').value,bio:$('pBio').value.trim().slice(0,60)};
+      save();renderMe();toast(t('saved'));return;
+    }
+    if(b.id==='upBtn'){S.plan='member';S.cancelArm=false;save();render();toast(t('upgraded'));return}
+    if(b.id==='cancelBtn'){
+      if(!S.cancelArm){S.cancelArm=true;renderMe();setTimeout(function(){if(S.cancelArm){S.cancelArm=false;renderMe()}},3500);return}
+      S.plan='free';S.cancelArm=false;save();render();toast(t('cancelled'));return;
+    }
+  });
+  var fsel='<option>';
+  var opts=FANDOMS.map(function(f,i){return '<option value="'+i+'">'+f.n+'</option>'}).join('');
+  $('fandom').innerHTML=opts;$('pFandom').innerHTML=opts;
+  $('fandom').addEventListener('change',function(){setFandom(+this.value)});
+  $('pFandom').addEventListener('change',function(){setFandom(+this.value)});
+  $('sLang').addEventListener('change',function(){S.lang=this.value;save();applyLang();render();toast(t('lang_changed'))});
+  $('sTheme').addEventListener('change',function(){S.theme=this.value;save();applyTheme();toast(t('st_saved'))});
+  $('sPush').addEventListener('change',function(){S.push=this.checked;save();toast(t('st_saved'))});
+  $('sRemind').addEventListener('change',function(){S.remind=this.checked;save();toast(t('st_saved'))});
+  load();
+  $('pNick').value=S.profile.nick;$('pCountry').value=S.profile.country;$('pBio').value=S.profile.bio||'';
+  applyTheme();applyLang();render();
+})();
+</script>
+</body>
+</html>
